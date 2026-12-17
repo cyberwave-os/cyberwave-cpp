@@ -187,15 +187,11 @@ public:
      * Rebuild the authoritative universal schema from source files.
      * Mirrors Python AssetManager.rebuild_universal_schema().
      *
-     * The rebuild re-parses the stored URDF, which cannot express every schema
-     * field. With @p preserve_authored (the default) everything authored
-     * outside the URDF is carried forward: per-joint home positions, sensors,
-     * actuators, capabilities and collision config. Pass false to discard it
-     * and take the parse wholesale — the right choice when the URDF itself
-     * genuinely changed.
+     * Destructive: the rebuild re-parses the stored URDF and takes that parse as
+     * the schema, so every edit made with patch_universal_schema() — or by
+     * sending a whole universal_schema through an asset update — is discarded.
      */
-    std::string rebuild_universal_schema(const std::string& asset_id, bool sync = false,
-                                         bool preserve_authored = true) const;
+    std::string rebuild_universal_schema(const std::string& asset_id, bool sync = false) const;
 
     /**
      * Return the backend-resolved controller setup view for an asset.
