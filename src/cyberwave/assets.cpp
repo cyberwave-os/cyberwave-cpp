@@ -450,28 +450,28 @@ std::vector<Asset> AssetManager::list(const std::string&) const
     }
     try
     {
-        auto vec =
-            a->srcAppApiAssetsListAssets(boost::optional<utility::string_t>(), // ordering: preserve the server default
-                                         boost::optional<int>(),               // limit
-                                         boost::optional<int>(),               // offset
-                                         boost::optional<utility::string_t>(), // registry_id
-                                         boost::optional<utility::string_t>(), // registry_vendor
-                                         boost::optional<utility::string_t>(), // owned
-                                         boost::optional<bool>(),              // public_only
-                                         boost::optional<bool>(),              // exclude_owned
-                                         boost::optional<utility::string_t>(), // search
-                                         boost::optional<utility::string_t>(), // tag
-                                         boost::optional<utility::string_t>(), // tags_any
-                                         boost::optional<utility::string_t>(), // tags_all
-                                         boost::optional<utility::string_t>(), // vendor
-                                         boost::optional<utility::string_t>(), // sensor_tags
-                                         boost::optional<utility::string_t>(), // capability_tags
-                                         boost::optional<utility::string_t>(), // metadata_key
-                                         boost::optional<utility::string_t>(), // metadata_value
-                                         boost::optional<double>(),            // min_price
-                                         boost::optional<double>(),            // max_price
-                                         boost::optional<utility::string_t>()) // workspace_uuid
-                .get();
+        auto vec = a->srcAppApiAssetsListAssets(boost::optional<bool>(), // featured_first: preserve the server default
+                                                boost::optional<utility::string_t>(), // ordering
+                                                boost::optional<int>(),               // limit
+                                                boost::optional<int>(),               // offset
+                                                boost::optional<utility::string_t>(), // registry_id
+                                                boost::optional<utility::string_t>(), // registry_vendor
+                                                boost::optional<utility::string_t>(), // owned
+                                                boost::optional<bool>(),              // public_only
+                                                boost::optional<bool>(),              // exclude_owned
+                                                boost::optional<utility::string_t>(), // search
+                                                boost::optional<utility::string_t>(), // tag
+                                                boost::optional<utility::string_t>(), // tags_any
+                                                boost::optional<utility::string_t>(), // tags_all
+                                                boost::optional<utility::string_t>(), // vendor
+                                                boost::optional<utility::string_t>(), // sensor_tags
+                                                boost::optional<utility::string_t>(), // capability_tags
+                                                boost::optional<utility::string_t>(), // metadata_key
+                                                boost::optional<utility::string_t>(), // metadata_value
+                                                boost::optional<double>(),            // min_price
+                                                boost::optional<double>(),            // max_price
+                                                boost::optional<utility::string_t>()) // workspace_uuid
+                       .get();
         std::vector<Asset> out;
         for (auto& ptr : vec)
         {
@@ -697,23 +697,18 @@ std::string AssetManager::patch_universal_schema(const std::string& asset_id, co
     }
 }
 
-std::string AssetManager::rebuild_universal_schema(const std::string& asset_id, bool sync, bool preserve_authored) const
+std::string AssetManager::rebuild_universal_schema(const std::string& asset_id, bool sync) const
 {
     auto* a = api(client_.get());
     if (!a)
         throw CyberwaveError("Client has no REST API (missing api_key)");
     try
     {
-        // Both flags default to the backend's own default, so only send the
-        // ones that deviate from it.
+        // Defaults to the backend's own default, so only send it when it deviates.
         boost::optional<bool> sync_opt;
         if (sync)
             sync_opt = true;
-        boost::optional<bool> preserve_authored_opt;
-        if (!preserve_authored)
-            preserve_authored_opt = false;
-        auto result =
-            a->srcAppApiAssetsRebuildAssetUniversalSchema(from_std(asset_id), sync_opt, preserve_authored_opt).get();
+        auto result = a->srcAppApiAssetsRebuildAssetUniversalSchema(from_std(asset_id), sync_opt).get();
         return asset_any_map_to_json(result);
     }
     catch (const org::openapitools::client::api::ApiException& e)
